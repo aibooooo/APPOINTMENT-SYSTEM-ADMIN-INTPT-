@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=1440"/>
+  <title>Register – UMak Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="{{ url_for('static', filename='img/umak-logo.png') }}" alt="UMak" onerror="this.style.display='none'"/>
+      </div>
+      <h1 class="login-title">UMAK LIBRARY</h1>
+      <p class="login-sub">Create your account</p>
+
+      {% if error %}
+      <div class="alert-error"><i class="fa fa-circle-xmark"></i> {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="/register" autocomplete="off">
+        <div class="field-row">
+          <div class="field-group">
+            <label>LAST NAME</label>
+            <div class="input-wrap">
+              <i class="fa fa-user"></i>
+              <input type="text" name="last_name" required/>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>FIRST NAME</label>
+            <div class="input-wrap">
+              <i class="fa fa-user"></i>
+              <input type="text" name="first_name" required/>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>STUDENT ID</label>
+          <div class="input-wrap">
+            <i class="fa fa-id-card"></i>
+            <input type="text" name="student_id" placeholder="e.g. 2021-00001" required/>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>PASSWORD</label>
+          <div class="input-wrap">
+            <i class="fa fa-lock"></i>
+            <input type="password" name="password" required/>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">REGISTER <i class="fa fa-user-plus"></i></button>
+      </form>
+      <p class="login-register">Already have an account? <a href="/login">Login here</a></p>
+    </div>
+  </div>
+</body>
+</html>

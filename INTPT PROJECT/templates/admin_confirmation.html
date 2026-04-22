@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1440" />
+  <title>Appointment Confirmation – UMak Library Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .search-bar-wrap {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--light);
+      background: #fafbff;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .search-bar-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--white);
+      border: 1.5px solid #d0d6e8;
+      border-radius: 8px;
+      padding: 0 14px;
+      flex: 1;
+      max-width: 480px;
+    }
+    .search-bar-inner i { color: #aaa; font-size: 14px; }
+    .search-bar-inner input {
+      border: none; outline: none;
+      font-size: 13px; font-family: inherit;
+      padding: 10px 0; flex: 1; background: transparent; color: #222;
+    }
+    .search-count { font-size: 12px; color: #999; white-space: nowrap; }
+
+    /* Card overrides */
+    .booking-card { overflow: visible; border-radius: 12px; }
+    .bc-header {
+      background: var(--navy);
+      border-radius: 10px 10px 0 0;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bc-header-left { display: flex; align-items: baseline; gap: 8px; }
+    .bc-id   { font-size: 13px; font-weight: 800; color: var(--white); }
+    .bc-ref  { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.6); }
+    .bc-body {
+      padding: 16px 18px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 24px;
+    }
+    .bc-field { display: flex; flex-direction: column; gap: 2px; }
+    .bc-field.full { grid-column: 1 / -1; }
+    .bc-lbl { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #999; text-transform: uppercase; }
+    .bc-val { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+    .bc-reason-box {
+      margin: 0 18px 14px;
+      background: #fffbf0;
+      border: 1.5px solid #f5c842;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .bc-reason-lbl { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #b8860b; margin-bottom: 5px; }
+    .bc-reason-text { font-size: 13px; color: #333; line-height: 1.5; }
+    .bc-actions { display: flex; gap: 10px; padding: 12px 18px 14px; border-top: 1px solid #f0f2f8; }
+    .topbar-admin-avatar { display: none !important; }
+    .topbar-admin > span { font-size: 13px; font-weight: 800; color: var(--navy); letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <img src="{{ url_for('static', filename='img/umak-logo.png') }}" alt="UMak" onerror="this.style.display='none'" />
+    <div>
+      <div class="brand-text">UMak Library</div>
+      <div class="brand-sub">Admin Panel</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Library</div>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-house"></i> Dashboard
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-book"></i> Book Availability
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-arrow-right-arrow-left"></i> Borrowing Tracker
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-flag"></i> Violation Flags
+    </a>
+
+    <div class="nav-section-label" style="margin-top:12px;">Appointments</div>
+    <a href="/admin/cubicles" class="sidebar-link">
+      <i class="fa fa-table-cells"></i> Cubicle Slot Tracking
+    </a>
+    <a href="/admin/tables" class="sidebar-link">
+      <i class="fa fa-users"></i> Table Slot Tracking
+    </a>
+    <a href="/admin/confirmation" class="sidebar-link active">
+      <i class="fa fa-circle-check"></i> Appointment Confirmation
+    </a>
+
+    <div class="nav-section-label" style="margin-top:12px;">Records</div>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-clock-rotate-left"></i> Transaction History
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-magnifying-glass"></i> Student Search
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    University of Makati &copy; 2026
+  </div>
+</aside>
+
+<div class="main-content">
+
+  <header class="topbar">
+    <div class="topbar-title">Appointment Confirmation</div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbarDate"></div>
+      <div class="topbar-admin">
+        <div class="topbar-admin-avatar"><i class="fa fa-user"></i></div>
+        <span>ADMIN</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+
+    <div class="page-header">
+      <div>
+        <h1>Appointment Confirmation</h1>
+        <p>Review and approve or reject pending bookings before they appear in the slot tracker.</p>
+      </div>
+    </div>
+
+    <div class="confirm-stats" id="confirmStats">
+      <div class="stat-card pending">
+        <div class="stat-num" id="statPending">—</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card approved">
+        <div class="stat-num" id="statApproved">—</div>
+        <div class="stat-label">Approved Today</div>
+      </div>
+    </div>
+
+    <div class="confirm-panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><i class="fa fa-clock"></i> PENDING BOOKINGS</h2>
+        <button class="btn-refresh" onclick="loadPending()">
+          <i class="fa fa-rotate-right"></i> Refresh
+        </button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-bar-wrap">
+        <div class="search-bar-inner">
+          <i class="fa fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search by name, student ID, booking ref, department…" oninput="filterPending()"/>
+        </div>
+        <span class="search-count" id="searchCount"></span>
+      </div>
+
+      <div id="pendingList" class="pending-list">
+        <div class="loading-msg">Loading...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="actionModal" style="display:none">
+  <div class="modal-card">
+    <h3 id="actionModalTitle">Confirm Action</h3>
+    <p id="actionModalMsg"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel-modal" onclick="document.getElementById('actionModal').style.display='none'">Cancel</button>
+      <button class="btn-confirm-modal" id="actionModalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var pendingData = [];
+
+function init() {
+  document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  loadPending();
+}
+
+function loadPending() {
+  document.getElementById('pendingList').innerHTML = '<div class="loading-msg">Loading...</div>';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchCount').textContent = '';
+  fetch('/api/admin/pending_bookings')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      pendingData = data;
+      document.getElementById('statPending').textContent = data.length;
+      renderPending(data);
+    })
+    .catch(function() {
+      document.getElementById('pendingList').innerHTML =
+        '<div class="empty-msg">Failed to load bookings.</div>';
+    });
+}
+
+function filterPending() {
+  var q = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (!q) {
+    renderPending(pendingData);
+    document.getElementById('searchCount').textContent = '';
+    return;
+  }
+  var filtered = pendingData.filter(function(b) {
+    return (
+      (b.student_id  || '').toLowerCase().includes(q) ||
+      (b.first_name  || '').toLowerCase().includes(q) ||
+      (b.last_name   || '').toLowerCase().includes(q) ||
+      (b.booking_ref || '').toLowerCase().includes(q) ||
+      (b.department  || '').toLowerCase().includes(q) ||
+      (b.dept_code   || '').toLowerCase().includes(q) ||
+      (b.course      || '').toLowerCase().includes(q) ||
+      (b.section     || '').toLowerCase().includes(q)
+    );
+  });
+  renderPending(filtered);
+  document.getElementById('searchCount').textContent =
+    filtered.length + ' of ' + pendingData.length + ' result' + (filtered.length !== 1 ? 's' : '');
+}
+
+function renderPending(list) {
+  var el = document.getElementById('pendingList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-msg"><i class="fa fa-inbox"></i><br/>No pending bookings</div>';
+    return;
+  }
+  el.innerHTML = list.map(function(b) {
+    var seatLabel = b.cubicle_type === 'table'
+      ? 'Table (Group) — ' + esc(b.cubicle_number)
+      : 'Cubicle (Solo) — ' + esc(b.cubicle_number);
+    var slot2   = b.slot_label_2 ? ' + ' + b.slot_label_2 : '';
+    var members = b.cubicle_type === 'table' ? ' | Members: ' + b.amount : '';
+    var ref     = b.booking_ref || ('BK-' + b.id);
+    return (
+      '<div class="booking-card" id="bc-' + b.id + '">' +
+        '<div class="bc-header">' +
+          '<div class="bc-header-left">' +
+            '<span class="bc-id">Booking #' + b.id + '</span>' +
+            '<span class="bc-ref">(' + esc(ref) + ')</span>' +
+          '</div>' +
+          '<span class="status-badge pending">PENDING</span>' +
+        '</div>' +
+
+        '<div class="bc-body">' +
+          '<div class="bc-field"><span class="bc-lbl">Student ID</span><span class="bc-val">' + esc(b.student_id) + '</span></div>' +
+          '<div class="bc-field"><span class="bc-lbl">Name</span><span class="bc-val">' + esc(b.last_name) + ', ' + esc(b.first_name) + '</span></div>' +
+          '<div class="bc-field"><span class="bc-lbl">Department</span><span class="bc-val">' + esc(b.department) + '</span></div>' +
+          '<div class="bc-field"><span class="bc-lbl">Course</span><span class="bc-val">' + esc(b.course) + '</span></div>' +
+          '<div class="bc-field"><span class="bc-lbl">Section</span><span class="bc-val">' + esc(b.section) + esc(members) + '</span></div>' +
+          '<div class="bc-field"><span class="bc-lbl">Seat</span><span class="bc-val">' + esc(seatLabel) + '</span></div>' +
+          '<div class="bc-field"><span class="bc-lbl">Date</span><span class="bc-val">' + b.booking_date + '</span></div>' +
+          '<div class="bc-field"><span class="bc-lbl">Time Slot</span><span class="bc-val">' + esc(b.slot_label) + esc(slot2) + '</span></div>' +
+        '</div>' +
+
+        '<div class="bc-reason-box">' +
+          '<div class="bc-reason-lbl"><i class="fa fa-quote-left"></i>&nbsp; REASON FOR BOOKING</div>' +
+          '<div class="bc-reason-text">' + esc(b.reason) + '</div>' +
+        '</div>' +
+
+        '<div class="bc-actions">' +
+          '<button class="btn-approve" onclick="confirmAction(' + b.id + ',\'approve\')"><i class="fa fa-check"></i> APPROVE</button>' +
+          '<button class="btn-reject"  onclick="confirmAction(' + b.id + ',\'reject\')"><i class="fa fa-xmark"></i> REJECT</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+  document.getElementById('statApproved').textContent = '—';
+}
+
+function confirmAction(id, action) {
+  var modal = document.getElementById('actionModal');
+  var title = document.getElementById('actionModalTitle');
+  var msg   = document.getElementById('actionModalMsg');
+  var btn   = document.getElementById('actionModalConfirm');
+  title.textContent = action === 'approve' ? 'Approve Booking #' + id : 'Reject Booking #' + id;
+  msg.textContent   = action === 'approve'
+    ? 'Approve this booking? A notification will be sent to the student.'
+    : 'Reject this booking? A notification will be sent to the student.';
+  btn.className = action === 'approve' ? 'btn-confirm-modal approve' : 'btn-confirm-modal reject';
+  btn.onclick = function() {
+    document.getElementById('actionModal').style.display = 'none';
+    doAction(id, action);
+  };
+  modal.style.display = 'flex';
+}
+
+function doAction(id, action) {
+  var url = action === 'approve'
+    ? '/api/admin/approve_booking/' + id
+    : '/api/admin/reject_booking/' + id;
+  fetch(url, { method: 'POST' })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.success) {
+        var card = document.getElementById('bc-' + id);
+        if (card) {
+          card.style.opacity = '0.45';
+          card.style.pointerEvents = 'none';
+          var badge = card.querySelector('.status-badge');
+          if (badge) {
+            badge.textContent = action === 'approve' ? 'APPROVED' : 'REJECTED';
+            badge.className   = 'status-badge ' + (action === 'approve' ? 'approved' : 'cancelled');
+          }
+          var acts = card.querySelector('.bc-actions');
+          if (acts) {
+            acts.innerHTML =
+              '<span style="color:#888;font-size:12px;padding:4px 0;">' +
+              (action === 'approve' ? '✅ Approved — notification sent' : '❌ Rejected — notification sent') +
+              '</span>';
+          }
+        }
+        setTimeout(loadPending, 1400);
+      }
+    });
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

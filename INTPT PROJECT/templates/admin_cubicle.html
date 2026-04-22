@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1440" />
+  <title>Cubicle Slot Tracking – UMak Library Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <img src="{{ url_for('static', filename='img/umak-logo.png') }}" alt="UMak" onerror="this.style.display='none'" />
+    <div>
+      <div class="brand-text">UMak Library</div>
+      <div class="brand-sub">Admin Panel</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Library</div>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-house"></i> Dashboard
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-book"></i> Book Availability
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-arrow-right-arrow-left"></i> Borrowing Tracker
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-flag"></i> Violation Flags
+    </a>
+
+    <div class="nav-section-label" style="margin-top:12px;">Appointments</div>
+    <a href="/admin/cubicles" class="sidebar-link active">
+      <i class="fa fa-table-cells"></i> Cubicle Slot Tracking
+    </a>
+    <a href="/admin/tables" class="sidebar-link">
+      <i class="fa fa-users"></i> Table Slot Tracking
+    </a>
+    <a href="/admin/confirmation" class="sidebar-link">
+      <i class="fa fa-circle-check"></i> Appointment Confirmation
+    </a>
+
+    <div class="nav-section-label" style="margin-top:12px;">Records</div>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-clock-rotate-left"></i> Transaction History
+    </a>
+    <a href="#" class="sidebar-link">
+      <i class="fa fa-magnifying-glass"></i> Student Search
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    University of Makati &copy; 2026
+  </div>
+</aside>
+
+
+<div class="main-content">
+
+  
+  <header class="topbar">
+    <div class="topbar-title">Cubicle Slot Tracking</div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbarDate"></div>
+      <div class="topbar-admin">
+        <div class="topbar-admin-avatar"><i class="fa fa-user"></i></div>
+        <span>Librarian</span>
+      </div>
+    </div>
+  </header>
+
+  
+  <div class="page-body">
+
+    <div class="page-header">
+      <div>
+        <h1>Cubicle Slot Tracking</h1>
+        <p>Click any cubicle to view booking archives and details.</p>
+      </div>
+    </div>
+
+    
+    <div class="filter-bar">
+      <label for="adminDatePicker"><i class="fa fa-calendar-days"></i>&nbsp; View Date</label>
+      <input type="date" id="adminDatePicker" />
+      <button class="btn-refresh" onclick="loadAdminData()">
+        <i class="fa fa-rotate-right"></i> Refresh
+      </button>
+    </div>
+
+    
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fa fa-circle-check"></i></div>
+        <div class="stat-info">
+          <div class="stat-val" id="statAvailable">—</div>
+          <div class="stat-lbl">Available</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow"><i class="fa fa-circle-half-stroke"></i></div>
+        <div class="stat-info">
+          <div class="stat-val" id="statPartial">—</div>
+          <div class="stat-lbl">Almost Full</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fa fa-circle-xmark"></i></div>
+        <div class="stat-info">
+          <div class="stat-val" id="statFull">—</div>
+          <div class="stat-lbl">Fully Booked</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fa fa-calendar-check"></i></div>
+        <div class="stat-info">
+          <div class="stat-val" id="statTotal">—</div>
+          <div class="stat-lbl">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="admin-legend">
+      <span><span class="dot green"></span> Available (All slots open)</span>
+      <span><span class="dot yellow"></span> Almost Full (≥50% booked)</span>
+      <span><span class="dot red"></span> Fully Booked</span>
+      <span><span class="dot gray"></span> Unavailable</span>
+    </div>
+
+    
+    <div class="admin-cubicle-grid" id="adminCubicleGrid">
+      
+    </div>
+
+    
+    <div class="table-card">
+      <div class="table-header">
+        <h3><i class="fa fa-list"></i>&nbsp; All Bookings for Selected Date</h3>
+        <span class="table-count" id="tableCount">0 bookings</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="bookingsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Seat</th>
+              <th>Time Slot</th>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Course</th>
+              <th>Section</th>
+              <th>Amount</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Booked At</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsTableBody">
+            <tr><td colspan="12" style="text-align:center;padding:32px;color:#aaa;">Select a date to view bookings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="adminCubicleModal">
+  <div class="admin-modal-box">
+    <div class="admin-modal-header">
+      <div>
+        <h2 id="adminModalTitle">Cubicle Details</h2>
+        <div class="modal-meta" id="adminModalMeta"></div>
+      </div>
+      <button class="modal-close-x" onclick="closeAdminModal()"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="admin-modal-body" id="adminModalBody">
+      <div class="no-bookings-msg"><i class="fa fa-spinner fa-spin"></i>Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script>window.ADMIN_SEAT_TYPE = 'cubicle';</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>
