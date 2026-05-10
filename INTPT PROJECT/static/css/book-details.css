@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+:root {
+  --navy: #0d1a3a;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden; /* 👈 removes page scroll */
+  font-family: 'Montserrat', sans-serif;
+  background: #f5f7fb;
+}
+
+/* CENTER LAYOUT */
+.details-section {
+  height: 100vh; /* 👈 forces full screen */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px; /* reduced from 60px */
+}
+
+/* CARD */
+.details-container {
+  display: flex;
+  gap: 50px;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  margin-bottom: 150px;
+
+  width: 100%;
+  max-width: 1000px; /* prevents overflow */
+}
+
+/* LEFT SIDE */
+.book-visual {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-big-icon {
+  font-size: 120px;
+  color: var(--navy);
+}
+
+/* RIGHT SIDE */
+.book-info {
+  flex: 2;
+  overflow: hidden; /* prevents internal overflow */
+}
+
+.book-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.book-author {
+  color: #666;
+  margin-bottom: 15px;
+}
+
+/* STATUS */
+.status-pill {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  margin: 10px 0 20px;
+}
+
+.status-pill.available {
+  background: #d4f8d4;
+  color: green;
+}
+
+.status-pill.borrowed {
+  background: #ffd6d6;
+  color: red;
+}
+
+/* DESCRIPTION */
+.book-description h3 {
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.book-description p {
+  color: #444;
+  line-height: 1.6;
+}
+
+/* META */
+.book-meta {
+  margin-top: 15px;
+  color: #555;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 15px 40px 0;
+  padding: 8px 12px;
+
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+
+  color: #0d1a3a;
+  background: #ffffff;
+
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+
+  transition: 0.2s ease;
+}
+
+.back-btn:hover {
+  transform: translateX(-4px);
+  background: #f0f3fa;
+}
+
+.back-btn i {
+  font-size: 14px;
+}
+
+/* BUTTON */
+.btn-borrow {
+  margin-top:5px;
+  padding: 12px 20px;
+  border: none;
+  background: var(--navy);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.btn-borrow:disabled {
+  background: gray;
+  cursor: not-allowed;
+}

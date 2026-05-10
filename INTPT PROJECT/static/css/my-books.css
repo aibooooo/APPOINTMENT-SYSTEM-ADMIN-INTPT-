@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+:root {
+  --navy: #0d1a3a;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  background: #f5f7fb;
+}
+
+/* 🔥 FIX: prevent navbar overlap + better spacing */
+body {
+  padding-top: 80px; /* pushes content below navbar */
+}
+
+/* PAGE WRAPPER */
+.container {
+  padding: 30px 20px 60px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+/* TITLE */
+h1 {
+  text-align: center;
+  color: var(--navy);
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 25px;
+  margin-top: 0;
+}
+
+/* GRID */
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+/* BOOK CARD */
+.book-card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px; /* 🔥 fixes internal spacing */
+  transition: 0.2s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-4px);
+}
+
+/* BOOK TITLE */
+.book-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 0 0 6px 0;
+  line-height: 1.3;
+}
+
+/* TEXT */
+.book-card p {
+  margin: 0;
+  color: #444;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* STRONG LABELS */
+.book-card p strong {
+  color: var(--navy);
+}
+
+/* EMPTY STATE */
+.books-grid p {
+  font-size: 15px;
+  color: #666;
+  text-align: center;
+  grid-column: 1 / -1;
+  margin-top: 20px;
+}

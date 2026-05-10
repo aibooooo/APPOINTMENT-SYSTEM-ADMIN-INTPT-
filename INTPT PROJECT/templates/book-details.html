@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ book.title }} – UMak Library</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base-navbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/book-details.css') }}">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+
+    <a class="nav-brand" href="/books">
+      <img src="{{ url_for('static', filename='img/umak-logo.png') }}" alt="UMak"/>
+      <span class="brand-text">UNIVERSITY OF MAKATI</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="/">HOME</a></li>
+      <li><a href="/books" class="active">BOOKS</a></li>
+      <li><a href="/appointment">APPOINTMENTS</a></li>
+    </ul>
+
+    <div class="nav-user">
+      <button class="notif-btn">
+        <i class="fa fa-bell"></i>
+      </button>
+
+      <span class="nav-name">
+        {{ student.first_name }} {{ student.last_name }}
+      </span>
+
+      <a href="/logout" class="btn-logout">
+        <i class="fa fa-right-from-bracket"></i>
+      </a>
+    </div>
+
+  </div>
+
+</nav>
+
+ <a href="/books" class="back-btn">
+  <i class="fa fa-arrow-left"></i>
+  <span>Back to Books</span>
+</a>
+
+<!-- BOOK DETAILS -->
+<section class="details-section">
+
+  <div class="details-container">
+
+    <div class="book-visual">
+      <i class="fa fa-book book-big-icon"></i>
+    </div>
+
+    <div class="book-info">
+
+      <h1 class="book-title">{{ book.title }}</h1>
+      <p class="book-author">by {{ book.author }}</p>
+
+      {% if book.available %}
+<div class="status-pill available">
+  Available
+</div>
+{% else %}
+<div class="status-pill borrowed">
+  Borrowed
+</div>
+{% endif %}
+
+      <div class="book-description">
+  <h3>Book Information</h3>
+
+<div class="book-meta">
+  <p><strong>ISBN:</strong> {{ book.isbn or "N/A" }}</p>
+  <p><strong>Book ID:</strong> {{ book.book_id }}</p>
+</div>
+
+  <p><strong>Publisher:</strong> {{ book.publisher or "N/A" }}</p>
+  <p><strong>Edition:</strong> {{ book.edition or "N/A" }}</p>
+  <p><strong>Genre:</strong> {{ book.genre or "N/A" }}</p>
+  <p><strong>Pages:</strong> {{ book.pages or "N/A" }}</p>
+</div>
+
+       {% if book.available %}
+<button class="btn-borrow"
+        data-id="{{ book.book_id }}"
+        onclick="borrowBook(this.dataset.id)">
+  Borrow Book
+</button>
+
+{% else %}
+<button class="btn-borrow" disabled>
+  Already Borrowed
+</button>
+{% endif %}
+
+    </div>
+
+  </div>
+
+  
+</section>
+
+<script>
+function borrowBook(bookId) {
+  fetch("/api/borrow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ book_id: bookId })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert(data.message);
+    if (data.success) location.reload();
+  });
+}
+</script>
+
+</body>
+</html>

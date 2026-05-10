@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Books – UMak Library</title>
+
+  <!-- Base navbar (shared) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base-navbar.css') }}">
+
+  <!-- Page-specific CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/books.css') }}">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- NAVBAR (unchanged, uses base-navbar.css) -->
+<nav class="navbar">
+  <div class="nav-inner">
+
+    <a class="nav-brand" href="#">
+      <img src="{{ url_for('static', filename='img/umak-logo.png') }}" alt="UMak"/>
+      <span class="brand-text">UNIVERSITY OF MAKATI</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#">HOME</a></li>
+      <li><a href="/books" class="active">BOOKS</a></li>
+      <li><a href="/appointment">APPOINTMENTS</a></li>
+    </ul>
+
+    <div class="nav-user">
+      <button class="notif-btn">
+        <i class="fa fa-bell"></i>
+        <span class="notif-badge" style="display:none">0</span>
+      </button>
+
+      <span class="nav-name">
+        {{ student.first_name }} {{ student.last_name }}
+      </span>
+
+      <a href="/logout" class="btn-logout">
+        <i class="fa fa-right-from-bracket"></i>
+      </a>
+    </div>
+
+  </div>
+</nav>
+<div class="container">
+    <h1>My Borrowed Books</h1>
+
+    <div id="booksContainer" class="books-grid"></div>
+</div>
+
+<script>
+async function loadMyBooks() {
+    const res = await fetch("/api/my_books");
+    const books = await res.json();
+
+    const container = document.getElementById("booksContainer");
+    container.innerHTML = "";
+
+    if (books.length === 0) {
+        container.innerHTML = "<p>No borrowed books yet.</p>";
+        return;
+    }
+
+    books.forEach(book => {
+        const card = document.createElement("div");
+        card.className = "book-card";
+
+        card.innerHTML = `
+            <h3>${book.title}</h3>
+            <p><strong>Author:</strong> ${book.author}</p>
+            <p><strong>Borrowed:</strong> ${book.issue_date}</p>
+            <p><strong>Return Due:</strong> ${book.due_date}</p>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+loadMyBooks();
+
+
+</script>
+
+</body>
+</html>

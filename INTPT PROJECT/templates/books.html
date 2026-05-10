@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Books – UMak Library</title>
+
+  <!-- Base navbar (shared) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base-navbar.css') }}">
+
+  <!-- Page-specific CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/books.css') }}">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- NAVBAR (unchanged, uses base-navbar.css) -->
+<nav class="navbar">
+  <div class="nav-inner">
+
+    <a class="nav-brand" href="#">
+      <img src="{{ url_for('static', filename='img/umak-logo.png') }}" alt="UMak"/>
+      <span class="brand-text">UNIVERSITY OF MAKATI</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#">HOME</a></li>
+      <li><a href="/books" class="active">BOOKS</a></li>
+      <li><a href="/appointment">APPOINTMENTS</a></li>
+    </ul>
+
+    <div class="nav-user">
+      <button class="notif-btn">
+        <i class="fa fa-bell"></i>
+        <span class="notif-badge" style="display:none">0</span>
+      </button>
+
+      <span class="nav-name">
+        {{ student.first_name }} {{ student.last_name }}
+      </span>
+
+      <a href="/logout" class="btn-logout">
+        <i class="fa fa-right-from-bracket"></i>
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1 class="hero-title">BOOKS</h1>
+  <p class="hero-sub">Browse and borrow library resources</p>
+</section>
+
+<!-- CONTROLS -->
+  <div class="top-controls">
+
+  <div class="search-container">
+    <div class="search-box">
+      <input type="text" placeholder="Search books...">
+      <i class="fa fa-search"></i>
+    </div>
+  </div>
+
+  <div class="filters-wrapper">
+    <select class="filter">
+      <option>All Books</option>
+      <option>Available</option>
+      <option>Borrowed</option>
+    </select>
+
+    <select class="sort">
+      <option>Sort A–Z</option>
+      <option>Author</option>
+      <option>Recently Added</option>
+    </select>
+  </div>
+
+</div>  
+
+<section class="books-section">
+  <div class="books-grid">
+
+    {% for book in books %}
+    <a href="/books/{{ book.book_id }}" class="book-card-link">
+      <div class="book-card">
+
+        <div class="book-top">
+          <div class="book-icon">
+            <i class="fa fa-book"></i>
+          </div>
+
+          <div class="status-pill {{ 'available' if book.available else 'borrowed' }}">
+            {{ 'Available' if book.available else 'Borrowed' }}
+          </div>
+        </div>
+
+        <h3 class="book-title">{{ book.title }}</h3>
+        <p class="book-author">by {{ book.author }}</p>
+
+      </div>
+
+    </a>
+    {% endfor %}
+
+  </div>
+</section>
+
+<footer class="footer">
+  <p>© 2026 University of Makati Library</p>
+</footer>
+
+</body>
+</html>
+

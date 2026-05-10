@@ -1,0 +1,241 @@
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;600;700&display=swap');
+
+:root {
+  --navy: #0d1a3a;
+  --white: #ffffff;
+  --font: 'Montserrat', sans-serif;
+  --marcellus: 'Marcellus', serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font);
+  background: #f5f7fb;
+  color: #1e1e1e;
+}
+
+/* ===================== */
+/* LOGOUT BUTTON */
+/* ===================== */
+
+.btn-logout {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-logout:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ===================== */
+/* HERO */
+/* ===================== */
+
+.hero {
+  background: var(--white);
+  text-align: center;
+  padding: 56px 40px 44px;
+  border-bottom: 1px solid #e8ecf4;
+}
+
+.hero-title {
+  font-family: var(--font);
+  color: var(--navy);
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.hero-sub {
+  font-family: var(--marcellus);
+  color: #666;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ===================== */
+/* SEARCH BAR */
+/* ===================== */
+
+.search-container {
+  display: flex;
+  justify-content: center;
+  margin: 30px 40px 10px;
+}
+
+.search-box {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+  background: white;
+}
+
+.search-box input:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(13, 26, 58, 0.1);
+}
+
+.search-box i {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #777;
+  font-size: 14px;
+}
+
+/* TOP CONTROLS WRAPPER */
+.top-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+/* FILTER + SORT CENTER FIX */
+.filters-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+/* make sort box centered properly */
+.sort {
+  margin: 0;
+}
+
+/* optional: consistent width */
+.filter,
+.sort {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background: white;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+
+  padding: 10px 38px 10px 14px;
+  margin: 0 10px 10px 0;
+
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: #1e1e1e;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath fill='%230d1a3a' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+}
+
+
+.books-section {
+  padding: 40px;
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.book-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.book-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  transition: 0.25s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.book-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+}
+
+.book-icon {
+  font-size: 40px;
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
+.book-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.book-author {
+  font-size: 13px;
+  color: #666;
+  margin: 5px 0;
+}
+
+.status-pill {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.status-pill.available {
+  background: #d4f8d4;
+  color: green;
+}
+
+.status-pill.borrowed {
+  background: #ffd6d6;
+  color: red;
+}
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  margin-top: 40px;
+  background: var(--navy);
+  color: white;
+}
