@@ -4,6 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=1440"/>
   <title>Appointment Booking &ndash; UMak Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base-navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/appointment.css') }}"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 </head>
@@ -17,7 +18,7 @@
     </a>
     <ul class="nav-links">
       <li><a href="#">HOME</a></li>
-      <li><a href="#">BOOKS</a></li>
+       <li><a href="/books">BOOKS</a></li>
       <li><a href="/appointment" class="active">APPOINTMENTS</a></li>
     </ul>
     <i class="fa fa-magnifying-glass nav-search"></i>

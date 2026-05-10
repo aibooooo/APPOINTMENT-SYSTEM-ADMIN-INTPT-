@@ -75,9 +75,9 @@ def login():
             cursor = conn.cursor(dictionary=True)
             cursor.execute("SELECT * FROM students WHERE student_id = %s", (sid,))
             student = cursor.fetchone()
-            cursor.close()
+            cursor.close()  
             conn.close()
-            if student and student['password'] == hash_password(pw):
+            if student and student['password'] == pw:
                 session['student_id']  = student['student_id']
                 session['first_name']  = student['first_name']
                 session['last_name']   = student['last_name']
@@ -92,6 +92,8 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for('login'))
+
+
 
 @app.route('/appointment')
 @login_required
@@ -536,5 +538,151 @@ def admin_all_bookings():
     cursor.close(); conn.close()
     return jsonify(rows)
 
+@app.route('/books')
+@login_required
+def books_page():
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT b.*,
+        CASE 
+            WHEN ib.book_id IS NULL THEN 1 
+            ELSE 0 
+        END AS available
+        FROM books b
+        LEFT JOIN issued_books ib ON b.book_id = ib.book_id
+    """)
+
+    books = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    return render_template('books.html', books=books, student=session)
+
+
+@app.route('/api/books')
+@login_required
+def get_books():
+    conn = get_db()
+    if not conn:
+        return jsonify([])
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT b.*,
+        CASE 
+            WHEN ib.book_id IS NULL THEN 1 
+            ELSE 0 
+        END AS available
+        FROM books b
+        LEFT JOIN issued_books ib ON b.book_id = ib.book_id
+    """)
+
+    books = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return jsonify(books)
+
+
+@app.route('/api/borrow', methods=['POST'])
+@login_required
+def borrow_book():
+    data = request.get_json()
+    book_id = data.get('book_id')
+    user_id = session['student_id']
+
+    conn = get_db()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database connection error'}), 500
+
+    cursor = conn.cursor(dictionary=True)
+
+    # check if book exists
+    cursor.execute("SELECT book_id FROM books WHERE book_id = %s", (book_id,))
+    if not cursor.fetchone():
+        cursor.close(); conn.close()
+        return jsonify({'success': False, 'message': 'Book not found'}), 404
+
+    # check if already borrowed by anyone
+    cursor.execute("""
+        SELECT * FROM issued_books WHERE book_id=%s
+    """, (book_id,))
+    if cursor.fetchone():
+        cursor.close(); conn.close()
+        return jsonify({'success': False, 'message': 'Book already borrowed'}), 400
+
+    # insert borrow
+    cursor.execute("""
+        INSERT INTO issued_books (book_id, user_id, due_date)
+        VALUES (%s, %s, DATE_ADD(NOW(), INTERVAL 7 DAY))
+    """, (book_id, user_id))
+
+    conn.commit()
+    cursor.close(); conn.close()
+
+    return jsonify({'success': True, 'message': 'Book borrowed successfully'})
+
+
+@app.route('/api/return', methods=['POST'])
+@login_required
+def return_book():
+    data = request.get_json()
+    book_id = data['book_id']
+    user_id = session['student_id']
+
+    conn = get_db()
+    if not conn:
+        return jsonify({'success': False, 'message': 'Database connection error'}), 500
+
+    cursor = conn.cursor(dictionary=True)
+
+    # Check if the user actually borrowed this book
+    cursor.execute("SELECT * FROM issued_books WHERE book_id=%s AND user_id=%s", (book_id, user_id))
+    if not cursor.fetchone():
+        cursor.close(); conn.close()
+        return jsonify({'success': False, 'message': 'No active borrow record found for this user.'}), 404
+
+    # remove active borrow
+    cursor.execute("""
+        DELETE FROM issued_books 
+        WHERE book_id=%s AND user_id=%s
+    """, (book_id, user_id))
+
+    # log history
+    cursor.execute("""
+        INSERT INTO return_history (book_id, user_id)
+        VALUES (%s, %s)
+    """, (book_id, user_id))
+
+    conn.commit()
+    cursor.close(); conn.close()
+
+    return jsonify({'success': True, 'message': 'Book returned'})
+
+
+@app.route('/api/my_books')
+@login_required
+def my_books():
+    conn = get_db()
+    if not conn:
+        return jsonify([])
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT b.book_id, b.title, b.author, ib.issue_date, ib.due_date
+        FROM issued_books ib
+        JOIN books b ON b.book_id = ib.book_id
+        WHERE ib.user_id = %s
+        ORDER BY ib.issue_date DESC
+    """, (session['student_id'],))
+
+    data = cursor.fetchall()
+    cursor.close(); conn.close()
+    return jsonify(data) 
+
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
+
+
+   
