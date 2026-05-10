@@ -64,10 +64,15 @@
       <h1 class="book-title">{{ book.title }}</h1>
       <p class="book-author">by {{ book.author }}</p>
 
-      <!-- STATUS (TEMP since DB has no availability field) -->
-      <div class="status-pill available">
-        Available
-      </div>
+      {% if book.available %}
+<div class="status-pill available">
+  Available
+</div>
+{% else %}
+<div class="status-pill borrowed">
+  Borrowed
+</div>
+{% endif %}
 
       <div class="book-description">
   <h3>Book Information</h3>
@@ -83,9 +88,18 @@
   <p><strong>Pages:</strong> {{ book.pages or "N/A" }}</p>
 </div>
 
-        <button class="btn-borrow" data-id="{{ book.book_id }}">
+       {% if book.available %}
+<button class="btn-borrow"
+        data-id="{{ book.book_id }}"
+        onclick="borrowBook(this.dataset.id)">
   Borrow Book
 </button>
+
+{% else %}
+<button class="btn-borrow" disabled>
+  Already Borrowed
+</button>
+{% endif %}
 
     </div>
 

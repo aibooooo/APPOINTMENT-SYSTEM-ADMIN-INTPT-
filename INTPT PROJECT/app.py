@@ -560,6 +560,10 @@ def books_page():
 
     return render_template('books.html', books=books, student=session)
 
+@app.route("/my-books")
+@login_required
+def my_books_page():
+    return render_template("my-books.html", student=session)
 
 @app.route('/api/books')
 @login_required
@@ -599,7 +603,16 @@ def borrow_book():
     cursor = conn.cursor(dictionary=True)
 
     # check if book exists
-    cursor.execute("SELECT book_id FROM books WHERE book_id = %s", (book_id,))
+    cursor.execute("""
+    SELECT b.*,
+    CASE
+        WHEN ib.book_id IS NULL THEN 1
+        ELSE 0
+    END AS available
+    FROM books b
+    LEFT JOIN issued_books ib ON b.book_id = ib.book_id
+    WHERE b.book_id = %s
+""", (book_id,))
     if not cursor.fetchone():
         cursor.close(); conn.close()
         return jsonify({'success': False, 'message': 'Book not found'}), 404
@@ -687,7 +700,17 @@ def book_details(book_id):
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM books WHERE book_id = %s", (book_id,))
+    cursor.execute("""
+        SELECT b.*,
+        CASE
+            WHEN ib.book_id IS NULL THEN 1
+            ELSE 0
+        END AS available
+        FROM books b
+        LEFT JOIN issued_books ib ON b.book_id = ib.book_id
+        WHERE b.book_id = %s
+    """, (book_id,))
+
     book = cursor.fetchone()
 
     cursor.close()
@@ -696,7 +719,13 @@ def book_details(book_id):
     if not book:
         return "Book not found", 404
 
-    return render_template("book-details.html", book=book, student=session)
+    return render_template(
+        "book-details.html",
+        book=book,
+        student=session
+    )
+
+    
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
