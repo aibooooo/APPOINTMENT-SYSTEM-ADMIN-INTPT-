@@ -8,19 +8,6 @@
   padding: 0;
 }
 
-:root {
-  --navy:      #0d1a3a;
-  --dark:      #0d1a3a;
-  --green:     #00c853;
-  --yellow:    #ffd600;
-  --red:       #d50000;
-  --gray:      #9e9e9e;
-  --white:     #ffffff;
-  --light:     #f4f6fb;
-  --font:      'Montserrat', sans-serif;
-  --marcellus: 'Marcellus', serif;
-}
-
 body {
   font-family: var(--font);
   background: var(--light);

@@ -681,6 +681,23 @@ def my_books():
     cursor.close(); conn.close()
     return jsonify(data) 
 
+@app.route("/books/<int:book_id>")
+@login_required
+def book_details(book_id):
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM books WHERE book_id = %s", (book_id,))
+    book = cursor.fetchone()
+
+    cursor.close()
+    conn.close()
+
+    if not book:
+        return "Book not found", 404
+
+    return render_template("book-details.html", book=book, student=session)
+
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
 
